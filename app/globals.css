@@ -1,26 +1,418 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
+/* Colours are taken from Nafisa's peony canvas: leaves, petals, gold border. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --leaf: #12352a;
+  --petal: #fdf3f5;
+  --peony: #f5a8c4;
+  --rose: #b02a62;
+  --gold: #c8922b;
+  --moss: #46604f;
+  --ease: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --nav: 4rem;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-leaf: var(--leaf);
+  --color-petal: var(--petal);
+  --color-peony: var(--peony);
+  --color-rose: var(--rose);
+  --color-gold: var(--gold);
+  --color-moss: var(--moss);
+  --font-sans: var(--font-hanken);
+  --font-display: var(--font-rosarivo);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--leaf);
+  color: var(--leaf);
+  font-family: var(--font-hanken), system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--peony);
+  color: var(--leaf);
+}
+
+:focus-visible {
+  outline: 3px solid var(--rose);
+  outline-offset: 4px;
+}
+
+.on-dark :focus-visible {
+  outline-color: var(--peony);
+}
+
+section[id] {
+  scroll-margin-top: var(--nav);
+}
+
+/* The painted edge of the canvas, used to frame the portrait and the degree. */
+.gilt {
+  border: clamp(8px, 0.9vw, 13px) solid var(--gold);
+}
+
+.link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  padding-bottom: 3px;
+  transition: background-size 0.45s var(--ease);
+}
+
+@media (hover: hover) {
+  .link:hover {
+    background-size: 0% 1px;
+    background-position: 100% 100%;
+  }
+}
+
+/* ---------- Header signature ---------- */
+
+.signature {
+  font-family: var(--font-windsong), cursive;
+  font-weight: 500;
+  font-size: 2.6rem;
+  line-height: 4rem;
+  white-space: nowrap;
+  /* Room for the strokes that swing outside the letters. */
+  padding-inline: 0.2em 0.4em;
+  margin-left: -0.2em;
+  animation: sign 2s 0.3s cubic-bezier(0.45, 0.05, 0.4, 1) both;
+}
+
+/* ---------- Hero ---------- */
+
+.hero-name {
+  font-size: clamp(4.4rem, 21vw, 8rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 1024px) {
+  .hero-name {
+    font-size: min(11vw, 21svh, 12rem);
+  }
+
+  .hero-frame {
+    width: min(29vw, 50svh, 29rem);
+  }
+}
+
+.hero-frame {
+  animation: unveil 1.4s 0.1s var(--ease) both;
+}
+
+.hero-first {
+  animation: from-left 1.3s 0.35s var(--ease) both;
+}
+
+.hero-last {
+  animation: from-left 1.3s 0.5s var(--ease) both;
+}
+
+.hero-fade {
+  animation: fade-up 1s 0.9s var(--ease) both;
+}
+
+/* Bloom on arrival, then stir gently. */
+.bloom {
+  animation:
+    bloom 1.6s var(--at, 0.8s) var(--ease) both,
+    sway 7s calc(var(--at, 0.8s) + 1.6s) ease-in-out infinite alternate;
+}
+
+.parallax {
+  transform: translate3d(0, var(--shift, 0px), 0);
+}
+
+/* ---------- Scroll reveals (state is set in motion.tsx) ---------- */
+
+[data-reveal] {
+  transition:
+    opacity 1s var(--ease),
+    transform 1s var(--ease),
+    clip-path 1.3s var(--ease);
+  transition-delay: var(--delay, 0s);
+}
+
+[data-reveal="up"][data-state="hidden"] {
+  opacity: 0;
+  transform: translateY(36px);
+}
+
+[data-reveal="photo"] {
+  clip-path: inset(0);
+}
+
+[data-reveal="photo"][data-state="hidden"] {
+  clip-path: inset(100% 0 0 0);
+}
+
+[data-reveal="bloom"][data-state="hidden"] {
+  opacity: 0;
+  transform: scale(0.6) rotate(-14deg);
+}
+
+.photo img {
+  scale: 1.12;
+}
+
+/* ---------- Canvas gallery ---------- */
+
+/* Swipe sideways by default; on large screens, scrolling down walks the wall. */
+.gallery-pin {
+  padding-block: 5rem;
+}
+
+.gallery-strip {
+  display: flex;
+  margin-top: 2.5rem;
+  scroll-padding-inline: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.gallery-strip > * {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 1024px) and (min-height: 560px) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .gallery {
+    height: 340vh;
+  }
+
+  .gallery-pin {
+    position: sticky;
+    top: var(--nav);
+    height: calc(100svh - var(--nav));
+    padding-block: 0;
+    overflow: clip;
+    display: flex;
+    align-items: center;
+  }
+
+  .gallery-track {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    transform: translate3d(calc(var(--pan, 0) * (100vw - 100%)), 0, 0);
+  }
+
+  .gallery-strip {
+    margin-top: 0;
+    overflow: visible;
+  }
+}
+
+/* ---------- Cats ---------- */
+
+.cat-walk {
+  --walk: 20s;
+  --step: 0.5s;
+  position: relative;
+  height: 96px;
+  overflow-x: clip;
+  container-type: inline-size;
+}
+
+.cat {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  animation: cat-walk var(--walk) linear infinite;
+}
+
+.cat-turn {
+  animation: cat-turn var(--walk) linear infinite;
+}
+
+.cat-miki {
+  width: 124px;
+}
+
+.cat-snowy {
+  width: 92px;
+  --step: 0.4s;
+}
+
+.cat-miki,
+.cat-miki .cat-turn {
+  animation-delay: calc(var(--walk) * -0.2);
+}
+
+.cat-snowy,
+.cat-snowy .cat-turn {
+  animation-delay: calc(var(--walk) * -0.02);
+}
+
+.cat-leg {
+  animation: cat-step var(--step) ease-in-out infinite alternate;
+}
+
+.cat-body {
+  animation: cat-bob var(--step) ease-in-out infinite alternate;
+}
+
+.cat-tail {
+  transform-origin: 48px 72px;
+  animation: cat-tail 1.6s ease-in-out infinite alternate;
+}
+
+.cat-eyes {
+  transform-origin: 76px 60px;
+  animation: cat-blink 4.6s infinite;
+}
+
+@media (min-width: 768px) {
+  .cat-walk {
+    --walk: 46s;
+    height: 124px;
+  }
+
+  .cat-miki {
+    width: 164px;
+  }
+
+  .cat-snowy {
+    width: 120px;
+  }
+
+  .cat-snowy,
+  .cat-snowy .cat-turn {
+    animation-delay: calc(var(--walk) * -0.11);
+  }
+}
+
+@keyframes cat-walk {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  49%,
+  50% {
+    transform: translateX(calc(100cqw - 100%));
+  }
+  99% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes cat-turn {
+  0%,
+  49% {
+    transform: scaleX(1);
+  }
+  50%,
+  99% {
+    transform: scaleX(-1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes cat-step {
+  from {
+    transform: rotate(-21deg);
+  }
+  to {
+    transform: rotate(21deg);
+  }
+}
+
+@keyframes cat-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes cat-tail {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes cat-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes sign {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% 0 -20% 0);
+  }
+}
+
+@keyframes unveil {
+  from {
+    clip-path: inset(50% 0 50% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-22%);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-30deg);
+  }
+}
+
+@keyframes sway {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 2.5deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* Standing side by side instead of pacing. */
+  .cat-miki {
+    left: 1.25rem;
+  }
+
+  .cat-snowy {
+    left: 13rem;
+  }
 }
