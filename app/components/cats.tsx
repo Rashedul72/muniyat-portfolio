@@ -44,12 +44,12 @@ function Head({ eye, patches, collar }: Coat) {
     <g>
       {collar === "charm" ? (
         <>
-          <path d="M52 92 Q76 108 100 92" fill="none" stroke="#9d8be0" strokeWidth="9" />
-          <circle cx="76" cy="109" r="7" fill="#7046b8" stroke="none" />
+          <path d="M52 92 Q76 108 100 92" fill="none" stroke="#4a8ae0" strokeWidth="9" />
+          <circle cx="76" cy="109" r="7" fill="#1f4f9e" stroke="none" />
         </>
       ) : (
         <>
-          <path d="M54 93 Q76 109 98 93" fill="none" stroke="#9d8be0" strokeWidth="6" />
+          <path d="M54 93 Q76 109 98 93" fill="none" stroke="#4a8ae0" strokeWidth="6" />
           {BELLS.map(([x, y]) => (
             <g key={x} stroke="#94691a" strokeWidth="0.8">
               <circle cx={x} cy={y} r={BELL_R} fill="#f0bd3a" />
